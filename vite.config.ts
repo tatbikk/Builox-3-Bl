@@ -19,6 +19,47 @@ export default defineConfig((config) => {
     build: {
       target: 'esnext',
     },
+    optimizeDeps: {
+      /*
+       * Pre-bundle heavy, always-loaded dependencies in a single esbuild pass at
+       * startup. Without this, Vite discovers them lazily on the first page load
+       * and triggers a full-page reload for each newly found dependency, which is
+       * the main cause of the slow initial dev load.
+       */
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        '@remix-run/react',
+        'nanostores',
+        '@nanostores/react',
+        'framer-motion',
+        'react-dnd',
+        'react-dnd-html5-backend',
+        'react-toastify',
+        'remix-utils/client-only',
+        'remix-island',
+        'js-cookie',
+        'clsx',
+      ],
+    },
+    server: {
+      /*
+       * Transform the entry files during startup idle time so the first request
+       * does not pay the full transform cost on its critical path.
+       */
+      warmup: {
+        clientFiles: [
+          './app/entry.client.tsx',
+          './app/root.tsx',
+          './app/routes/_index.tsx',
+          './app/components/chat/BaseChat.tsx',
+          './app/components/header/Header.tsx',
+        ],
+      },
+    },
     plugins: [
       nodePolyfills({
         include: ['buffer', 'process', 'util', 'stream'],
